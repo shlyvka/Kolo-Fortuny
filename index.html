@@ -1,0 +1,91 @@
+<!DOCTYPE html>
+<html lang="pl">
+<head>
+  <meta charset="UTF-7" />
+  <title>Koło Fortuny 🎁</title>
+  <style>
+    body {
+      font-family: Arial, sans-serif;
+      text-align: center;
+      background: #f3f6fb;
+      color: #333;
+      padding: 40px;
+    }
+    h1 {
+      color: #2b4b8a;
+    }
+    button {
+      background-color: #2b4b8a;
+      color: white;
+      padding: 10px 20px;
+      margin: 10px;
+      border: none;
+      border-radius: 10px;
+      cursor: pointer;
+      font-size: 16px;
+    }
+    button:hover {
+      background-color: #1d3561;
+    }
+    #result {
+      font-size: 20px;
+      margin-top: 20px;
+      color: #2b4b8a;
+      font-weight: bold;
+    }
+  </style>
+</head>
+<body>
+  <h1>Koło Fortuny 🎁</h1>
+  <p id="user-info"></p>
+  <button id="spin-btn">Losuj!</button>
+  <p id="result"></p>
+  <button id="export-btn">Eksportuj do CSV</button>
+
+  <script>
+    const participants = ["Kacper", "Marta", "Leszek", "Klaudia", "Damian", "Ewelina", "Krzysiek"];
+    const params = new URLSearchParams(window.location.search);
+    const user = params.get("user");
+
+    const drawnKey = "drawn_people_v1"; // lokalny klucz pamięci
+    const drawn = JSON.parse(localStorage.getItem(drawnKey) || "[]");
+
+    document.getElementById("user-info").textContent = user
+      ? `Witaj, ${user}! Kliknij, aby wylosować osobę.`
+      : "Podaj użytkownika w adresie, np. ?user=Kacper";
+
+    const spinBtn = document.getElementById("spin-btn");
+    const result = document.getElementById("result");
+
+    spinBtn.onclick = () => {
+      if (!user) {
+        result.textContent = "Brak nazwy użytkownika w linku!";
+        return;
+      }
+
+      let available = participants.filter(p => p !== user && !drawn.includes(p));
+
+      if (available.length === 0) {
+        result.textContent = "Wszyscy zostali już wylosowani 🎉";
+        return;
+      }
+
+      let selected = available[Math.floor(Math.random() * available.length)];
+
+      drawn.push(selected);
+      localStorage.setItem(drawnKey, JSON.stringify(drawn));
+
+      result.textContent = `Wylosowałeś: ${selected}`;
+    };
+
+    document.getElementById("export-btn").onclick = () => {
+      const csvContent = drawn.join("\n");
+      const blob = new Blob([csvContent], { type: "text/csv" });
+      const link = document.createElement("a");
+      link.href = URL.createObjectURL(blob);
+      link.download = "wylosowani.csv";
+      link.click();
+    };
+  </script>
+</body>
+</html>
